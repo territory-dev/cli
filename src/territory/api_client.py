@@ -53,13 +53,13 @@ def download_resource(upload_token, resource, destination):
 def _uploader_api_url():
     return os.environ.get(
         'TERRITORY_UPLOAD_API',
-        'https://maps.territory.dev')
+        'https://maps.source.fish')
 
 
 def _authorizer_url():
     return os.environ.get(
         'TERRITORY_AUTHORIZER',
-        'https://app.territory.dev/upload-tokens/authorize-local')
+        'https://app.source.fish/upload-tokens/authorize-local')
 
 
 def _authorizer_origin():
