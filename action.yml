@@ -25,22 +25,12 @@ inputs:
     description: 'Collect system-wide dependencies (maps to --system).'
     required: false
     default: 'false'
-  territory-version:
-    description: 'Version of the territory pip package to install (default: latest).'
-    required: false
-    default: ''
 
 runs:
   using: 'composite'
   steps:
-    - name: Install territory CLI
-      shell: bash
-      run: |
-        if [ -n "${{ inputs.territory-version }}" ]; then
-          pip install "territory==${{ inputs.territory-version }}"
-        else
-          pip install territory
-        fi
+    - name: Install uv
+      uses: astral-sh/setup-uv@v5
 
     - name: Upload to Territory
       shell: bash
@@ -54,4 +44,4 @@ runs:
         if [ "${{ inputs.system }}" = "true" ]; then
           args+=(--system)
         fi
-        territory "${args[@]}"
+        uvx territory "${args[@]}"

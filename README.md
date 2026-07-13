@@ -142,7 +142,6 @@ A full, copy-pasteable example lives in
 | `upload-token`      | yes      | Upload token, passed from a secret.                           |
 | `working-directory` | no       | Directory to run the upload from (default `.`).               |
 | `system`            | no       | Set to `true` to collect system-wide dependencies.           |
-| `territory-version` | no       | Pin the `territory` pip package version (default: latest).    |
 
 ### Language preparation
 
