@@ -1,0 +1,57 @@
+name: 'Territory upload'
+description: 'Upload and index your source code with the territory.dev CLI client.'
+author: 'territory.dev'
+branding:
+  icon: 'upload-cloud'
+  color: 'blue'
+
+inputs:
+  repo-id:
+    description: 'Territory repository ID (from repository settings > Recent builds).'
+    required: true
+  lang:
+    description: 'Language to parse: c, c++, go or python.'
+    required: true
+  upload-token:
+    description: >
+      Territory upload token. Create one under Settings > Upload tokens and pass
+      it from a GitHub secret.
+    required: true
+  working-directory:
+    description: 'Directory to run the upload from (must be inside the git repo).'
+    required: false
+    default: '.'
+  system:
+    description: 'Collect system-wide dependencies (maps to --system).'
+    required: false
+    default: 'false'
+  territory-version:
+    description: 'Version of the territory pip package to install (default: latest).'
+    required: false
+    default: ''
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Install territory CLI
+      shell: bash
+      run: |
+        if [ -n "${{ inputs.territory-version }}" ]; then
+          pip install "territory==${{ inputs.territory-version }}"
+        else
+          pip install territory
+        fi
+
+    - name: Upload to Territory
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        TERRITORY_UPLOAD_TOKEN: ${{ inputs.upload-token }}
+      run: |
+        args=(upload
+          --repo-id "${{ inputs.repo-id }}"
+          -l "${{ inputs.lang }}")
+        if [ "${{ inputs.system }}" = "true" ]; then
+          args+=(--system)
+        fi
+        territory "${args[@]}"

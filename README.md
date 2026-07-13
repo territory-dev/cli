@@ -94,3 +94,63 @@ the necessary token manually.
         --upload-token-path /path/to/token \
         --repo-id $YOUR_REPOSITORY_ID
     ```
+
+It's also possible to pass the token through the `TERRITORY_UPLOAD_TOKEN` environment variable.
+
+
+GitHub Actions
+==============
+
+You can run the upload as a build step using the bundled composite action.
+
+1.  Create an upload token (Settings > [Upload tokens](https://app.territory.dev/upload-tokens))
+    and add it to your repository as a secret named `TERRITORY_UPLOAD_TOKEN`.
+2.  Add a workflow that checks out your code, prepares the language toolchain,
+    and calls the action:
+
+    ```yaml
+    name: Territory upload
+    on:
+      push:
+        branches: [main]
+
+    jobs:
+      upload:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - uses: actions/setup-python@v5
+            with:
+              python-version: '3.x'
+          # Add language prep here (see below), then:
+          - uses: territory-dev/cli@v1
+            with:
+              repo-id: ${{ vars.TERRITORY_REPO_ID }}
+              lang: go
+              upload-token: ${{ secrets.TERRITORY_UPLOAD_TOKEN }}
+    ```
+
+A full, copy-pasteable example lives in
+[`.github/workflows/example-upload.yml`](./.github/workflows/example-upload.yml).
+
+### Action inputs
+
+| Input               | Required | Description                                                   |
+| ------------------- | -------- | ------------------------------------------------------------- |
+| `repo-id`           | yes      | Territory repository ID.                                      |
+| `lang`              | yes      | `c`, `c++`, `go` or `python`.                                 |
+| `upload-token`      | yes      | Upload token, passed from a secret.                           |
+| `working-directory` | no       | Directory to run the upload from (default `.`).               |
+| `system`            | no       | Set to `true` to collect system-wide dependencies.           |
+| `territory-version` | no       | Pin the `territory` pip package version (default: latest).    |
+
+### Language preparation
+
+The action itself only installs the CLI and runs the upload. Prepare the
+toolchain in preceding steps:
+
+*   **Go** — add `actions/setup-go` (the scanner runs via `go run`, so Go must be
+    on `PATH`) and run `go mod download`.
+*   **C/C++** — generate `compile_commands.json` before the upload step and point
+    `working-directory` at the directory containing it.
+*   **Python** — no extra preparation is required for a basic upload.

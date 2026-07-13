@@ -1,0 +1,45 @@
+# Example workflow showing how to upload sources to territory.dev on push.
+#
+# Copy this into your OWN repository's .github/workflows/ directory and adjust:
+#   - the language block (keep only the one you need)
+#   - TERRITORY_REPO_ID (repository settings > Recent builds)
+#   - add a TERRITORY_UPLOAD_TOKEN secret (Settings > Upload tokens)
+name: Territory upload
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      # --- Language-specific preparation -------------------------------------
+      # Keep only the block matching your project.
+
+      # Go: needs Go on PATH (scanner runs via `go run`) and modules downloaded.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+      - run: go mod download
+
+      # C/C++: generate compile_commands.json before uploading, e.g. with bear
+      #   or `cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`. Run the upload from the
+      #   directory that contains compile_commands.json (working-directory below).
+
+      # Python: no extra prep needed for a basic upload.
+      # -----------------------------------------------------------------------
+
+      - name: Upload to Territory
+        uses: territory-dev/cli@v1
+        with:
+          repo-id: ${{ vars.TERRITORY_REPO_ID }}
+          lang: go
+          upload-token: ${{ secrets.TERRITORY_UPLOAD_TOKEN }}
+          # working-directory: build   # e.g. where compile_commands.json lives

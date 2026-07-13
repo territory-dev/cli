@@ -116,6 +116,28 @@ def test_upload(mock_authserver, monkeypatch, tmp_path, lang):
         ])
 
 
+def test_upload_token_from_env(mock_authserver, monkeypatch, tmp_path):
+    monkeypatch.setenv('TERRITORY_UPLOAD_API', mock_authserver.location)
+    monkeypatch.setenv('TERRITORY_UPLOAD_TOKEN', 'testtoken')
+    repo_path = tmp_path / 'repo'
+    init_repo(repo_path, lang='c')
+
+    mock_authserver.expected_build_request = BUILD_REQUESTS['c']
+
+    # No token file exists and no authorizer is configured: the upload must
+    # succeed using the token from the environment, without browser auth.
+    main([
+        '-C', str(repo_path),
+        'upload',
+        '--upload-token-path', str(tmp_path / 'upload_token'),
+        '--repo-id', 'test_repo_id',
+        '-l', 'c'
+    ])
+
+    assert mock_authserver.upload_intent_created is True
+    assert not (tmp_path / 'upload_token').exists()
+
+
 @pytest.mark.parametrize('lang', ['c', 'go', 'python'])
 def test_tarball_only(tmp_path, lang):
     repo_path = tmp_path / 'repo'

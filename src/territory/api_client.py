@@ -76,7 +76,11 @@ def open_authorizer(params):
 
 
 def auth(token_path: Path, force_acquire=False):
-    if not force_acquire and token_path.is_file():
+    env_token = os.environ.get('TERRITORY_UPLOAD_TOKEN')
+    if not force_acquire and env_token:
+        print(f'reading token from TERRITORY_UPLOAD_TOKEN')
+        return env_token.strip()
+    elif not force_acquire and token_path.is_file():
         print(f'reading token from {token_path}')
         return token_path.read_text().strip()
     else:
