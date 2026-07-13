@@ -44,4 +44,4 @@ runs:
         if [ "${{ inputs.system }}" = "true" ]; then
           args+=(--system)
         fi
-        uvx territory "${args[@]}"
+        uvx --from "${{ github.action_path }}" territory "${args[@]}"
